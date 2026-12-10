@@ -2,38 +2,19 @@
 
 A Django web application built for Dungeon Masters running **West Marches** style Dungeons & Dragons 5th Edition campaigns. Because West Marches campaigns rely on a large, rotating roster of adventurers rather than a fixed weekly party, **The Guild Ledger** centralises character dossiers, equipment satchels, magic item attunement rules, and open frontier quests—all accessible directly through the public web interface with the Django admin panel disabled.
 
+# TO BE UPDATED
+
 ---
 
 ## Project Architecture
 
-The application is built with **Django** and organised into **three cohesive apps** following Object-Oriented Programming (OOP) and loose-coupling principles:
-
-1. **`campaign_manager`**: Site-wide orchestration layer providing the Guildhall dashboard (`/`), the West Marches Charter rules overview (`/rules/`), shared custom template tags and filters (`campaign_manager/templatetags/guild_extras.py`), and the custom 404 preview route (`/404-preview/`).
-2. **`character`**: Manages `PlayerCharacter` dossiers and `InventoryItem` satchels (Many-to-One relationship). Enforces D&D 5e rules including official class choices, level boundaries (`1–20`), attunement eligibility (`requires_attunement`), and the maximum 3-item magic attunement limit.
-3. **`quest`**: Manages the Tavern Quest Board (`Quest` model), featuring a Many-to-Many relationship linking quests to `involved_characters`, status and recommended-level filtering/sorting, and private Dungeon Master secret notes.
+# TO BE UPDATED
 
 ---
 
 ## Key Features & Technical Highlights
 
-- **Full Front-End CRUD (Admin Disabled)**: Complete Create, Read, Update, and Delete workflows with confirmation pages are provided for `PlayerCharacter`, `InventoryItem`, and `Quest` directly from the navigation bar and clearly labelled **Edit** / **Delete** action buttons. `django.contrib.admin` is disabled to ensure zero admin panel dependency.
-- **Empty Database Ready**: Runs out of the box on an empty SQLite database (`db.sqlite3`) and displays clear empty-state prompts and quick-create buttons without relying on fixtures or custom migrations.
-- **No Authentication Required**: Publicly accessible with zero login or user registration barriers.
-- **Form & Model Validations**:
-  - **4 Custom `ModelForm` Classes**: `CharacterCreateForm`, `CharacterUpdateForm`, `InventoryItemForm`, and `QuestForm` with tailored labels, placeholders, help text, and error messages.
-  - **Disabled Field**: `CharacterUpdateForm` locks the character's `name` (`disabled=True`) once inscribed in the ledger.
-  - **Cross-Field & Model Rules (`clean()`)**:
-    - Prevents marking an item as attuned (`is_attuned=True`) unless `requires_attunement=True` (enforced both on the model/form and via live form checkbox toggling).
-    - Blocks equipping more than **3 attuned items** per character (accounting for item quantities).
-    - Prevents setting a quest to `In Progress` without assigned characters and blocks assigning fallen adventurers (`alive=False`) to open or active quests.
-- **Dynamic Filtering & Sorting**:
-  - Filter adventurers by status (`Alive` / `Fallen`) or sort by `Level` and `Name`.
-  - Filter the Guild Vault by `Attuned Magic Items Only`.
-  - Filter the Quest Board by status (`Open`, `In Progress`, `Completed`, `Failed`) and sort by recommended level.
-- **Custom Template Tag & Filter (`campaign_manager/templatetags/guild_extras.py`)**:
-  - `level_tier`: Custom filter translating D&D 5e levels (`1–20`) into their official Tier of Play (`Tier 1: Local Heroes` through `Tier 4: Masters of the World`).
-  - `guild_summary_counts`: Custom simple tag computing live counts of living heroes, fallen heroes, and open quests.
-- **Offline-Ready Local Bootstrap 5 & High-Contrast Palette**: Bundles `bootstrap.min.css` and `bootstrap.bundle.min.js` locally inside `static/` (eliminating external CDN latency) with a high-contrast custom palette (**Slate Blue** `#6969B3` background, **Powder Blue** `#98C1D9` surfaces, **Coffee Bean** `#25171A` body text, **Blackberry Cream** `#4B244A` header links, and **Indigo Velvet** `#533A7B` body links).
+# TO BE UPDATED
 
 ---
 
