@@ -53,7 +53,7 @@ class PlayerCharacter(models.Model):
         ]
     )
     notes = models.TextField(blank=True)
-    player_name = models.CharField(max_length=200)
+    player_name = models.CharField(max_length=200) # potentially refactor
     alive = models.BooleanField(default=True)
 
     owner = models.ForeignKey(

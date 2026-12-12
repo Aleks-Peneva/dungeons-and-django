@@ -44,10 +44,11 @@ ALLOWED_HOSTS = [
 # Application definition
 
 PROJECT_APPS = [
-    'accounts',
     'campaign_manager',
     'character',
     'quest',
+    'accounts',
+    'chronicles'
 ]
 
 INSTALLED_APPS = [
