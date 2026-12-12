@@ -7,4 +7,3 @@ class GameSessionAdmin(admin.ModelAdmin):
     list_filter = ('session_date',)
     search_fields = ('title', 'session_date')
     filter_horizontal = ('attendees',)
-    
