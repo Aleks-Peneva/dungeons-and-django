@@ -3,6 +3,7 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 from django.db.models import Sum
 from django.urls import reverse
+from django.conf import settings
 
 class PlayerCharacter(models.Model):
     class CharacterClass(models.TextChoices):
@@ -54,6 +55,17 @@ class PlayerCharacter(models.Model):
     notes = models.TextField(blank=True)
     player_name = models.CharField(max_length=200)
     alive = models.BooleanField(default=True)
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='characters',
+    )
+    portrait = models.ImageField(
+        upload_to='characters/',
+        blank=True,
+        null=True,
+    )
 
     class Meta:
         ordering = ['-level', 'name']
