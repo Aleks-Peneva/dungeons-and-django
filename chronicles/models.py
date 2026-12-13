@@ -44,7 +44,7 @@ class GameSession(models.Model):
 
     def clean(self):
         super().clean()
-        if self.featured_quest and self.featured_quest.status == 'Failed':
+        if self.featured_quest and self.featured_quest.status == 'FAILED':
             raise ValidationError({
                 'featured_quest': 'Cannot log a session against a failed quest, create a new quest.'
             })
