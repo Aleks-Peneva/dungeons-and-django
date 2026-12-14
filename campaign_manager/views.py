@@ -3,12 +3,8 @@ from django.shortcuts import render
 from django.views.generic import TemplateView
 
 from character.models import PlayerCharacter, InventoryItem
+from chronicles.models import GameSession
 from quest.models import Quest
-
-
-# test view
-# def index(request: HttpRequest) -> HttpResponse:
-#     return HttpResponse('This is your DM screen.')
 
 # this page serves as your DM screen - a dashboard aggregating data across all apps
 class DMScreenView(TemplateView):
@@ -22,7 +18,8 @@ class DMScreenView(TemplateView):
         context['completed_quests_count'] = Quest.objects.filter(status='COMPLETED').count()
         context['total_items_count'] = InventoryItem.objects.count()
         context['recent_loot'] = InventoryItem.objects.select_related('character').order_by('-pk')[:5]
-
+        context['recent_sessions'] = (GameSession.objects.select_related('dungeon_master', 'featured_quest')[:5])
+        context['total_sessions_count'] = GameSession.objects.count()
         return context
 
 class AboutDMScreenView(TemplateView):

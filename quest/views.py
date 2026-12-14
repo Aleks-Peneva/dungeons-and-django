@@ -1,7 +1,11 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+
+from campaign_manager.mixins import is_dungeon_master, DungeonMasterRequiredMixin, OwnerOrDungeonMasterRequiredMixin
 from .models import Quest
-from .forms import QuestForm
+from .forms import QuestForm, QuestFilterForm
+
 
 class QuestListView(ListView):
     model = Quest
@@ -24,25 +28,41 @@ class QuestListView(ListView):
 
         return queryset
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['filter_form'] = QuestFilterForm(self.request.GET)
+        context['is_dm'] = is_dungeon_master(self.request.user)
+        return context
+
 
 class QuestDetailView(DetailView):
     model = Quest
     template_name = 'quest/detail.html'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        dm = is_dungeon_master(user)
+        context['is_dm'] = dm
+        context['can_edit'] = user.is_authenticated and (self.object.created_by == user or dm)
+        return context
 
-class QuestCreateView(CreateView):
+class QuestCreateView(LoginRequiredMixin, DungeonMasterRequiredMixin, CreateView):
+    model = Quest
+    form_class = QuestForm
+    template_name = 'quest/quest_form.html'
+
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        return super().form_valid(form)
+
+class QuestUpdateView(LoginRequiredMixin, OwnerOrDungeonMasterRequiredMixin, UpdateView):
     model = Quest
     form_class = QuestForm
     template_name = 'quest/quest_form.html'
 
 
-class QuestUpdateView(UpdateView):
-    model = Quest
-    form_class = QuestForm
-    template_name = 'quest/quest_form.html'
-
-
-class QuestDeleteView(DeleteView):
+class QuestDeleteView(LoginRequiredMixin, OwnerOrDungeonMasterRequiredMixin,DeleteView):
     model = Quest
     template_name = 'quest/quest_confirm_delete.html'
     success_url = reverse_lazy('quest:list')
