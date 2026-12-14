@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ session.title }} | Frontier Chronicles{% endblock %}
+
+{% block content %}
+<div class="my-4">
+    <div class="mb-3">
+        <a href="{% url 'session-list' %}" class="btn btn-sm btn-powder">&larr; Back to Chronicles</a>
+    </div>
+
+    <div class="guild-card">
+        <div class="guild-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h1 class="h3 mb-0">{{ session.title }}</h1>
+                <small>Played on {{ session.session_date|date:"F j, Y" }}</small>
+            </div>
+
+            {% if user.is_authenticated %}
+                {% if user == session.dungeon_master or user.is_superuser %}
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'session-edit' session.pk %}" class="btn btn-sm btn-indigo">Edit</a>
+                        <a href="{% url 'session-delete' session.pk %}" class="btn btn-sm btn-blackberry">Delete</a>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+
+        <div class="p-4">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="guild-subpanel p-3 rounded h-100">
+                        <div class="small text-uppercase fw-bold">Dungeon Master</div>
+                        <div class="fs-5 fw-semibold">{{ session.dungeon_master.profile }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="guild-subpanel p-3 rounded h-100">
+                        <div class="small text-uppercase fw-bold">Expedition Rewards</div>
+                        <div class="fs-5 fw-semibold">{{ session.xp_awarded }} XP &bull; {{ session.gold_awarded }} GP</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="guild-subpanel p-3 rounded h-100">
+                        <div class="small text-uppercase fw-bold">Linked Quest</div>
+                        <div class="fs-5 fw-semibold">
+                            {% if session.featured_quest %}
+                                <a href="{% url 'quest:detail' session.featured_quest.pk %}">{{ session.featured_quest.title }}</a>
+                            {% else %}
+                                <span>Freeform Exploration</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="h5 fw-bold">After-Action Report</h2>
+            <div class="guild-subpanel p-3 rounded mb-4" style="white-space: pre-line;">{{ session.summary }}</div>
+
+            <h2 class="h5 fw-bold">Participating Adventurers ({{ session.attendees.count }})</h2>
+            {% if session.attendees.all %}
+                <div class="row g-2">
+                    {% for char in session.attendees.all %}
+                        <div class="col-sm-6 col-md-4">
+                            <div class="guild-subpanel p-2 px-3 rounded d-flex justify-content-between align-items-center">
+                                <a href="{% url 'character:detail' char.pk %}">{{ char.name }}</a>
+                                <span class="badge badge-indigo">Lvl {{ char.level }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="mb-0">No individual adventurers were recorded for this session.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

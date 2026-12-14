@@ -24,3 +24,6 @@ class DMScreenView(TemplateView):
 
 class AboutDMScreenView(TemplateView):
     template_name = 'campaign_manager/about.html'
+
+def server_error_view(request):
+    return render(request, '500.html', status=500)

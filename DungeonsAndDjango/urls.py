@@ -25,7 +25,10 @@ urlpatterns = [
     path('character/', include('character.urls')),
     path('quest/', include('quest.urls')),
     path('accounts/', include('accounts.urls')),
+    path('chronicles/', include('chronicles.urls')),
 ]
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+handler500 = 'campaign_manager.views.server_error_view'

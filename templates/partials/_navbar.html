@@ -3,36 +3,69 @@
         <a class="navbar-brand" href="{% url 'campaign_manager:dmscreen' %}">
             <i class="bi bi-compass me-2"></i>DM screen
         </a>
-       <button class="navbar-toggler border-dark" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <button class="navbar-toggler border-dark" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto gap-2">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
                 <li class="nav-item">
-                    <a class="nav-link text-light" href="{% url 'campaign_manager:dmscreen' %}">
-                        <i class="bi bi-house-door me-1 text-warning"></i>DM screen
+                    <a class="nav-link" href="{% url 'campaign_manager:dmscreen' %}">
+                        <i class="bi bi-house-door me-1"></i>DM screen
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-light" href="{% url 'character:list' %}">
-                        <i class="bi bi-shield-shaded me-1 text-warning"></i>Adventurers
+                    <a class="nav-link" href="{% url 'character:list' %}">
+                        <i class="bi bi-shield-shaded me-1"></i>Adventurers
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-light" href="{% url 'character:item-list' %}">
-                        <i class="bi bi-gem me-1 text-warning"></i>Inventory Vault
+                    <a class="nav-link" href="{% url 'character:item-list' %}">
+                        <i class="bi bi-gem me-1"></i>Inventory Vault
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-light" href="{% url 'quest:list' %}">
-                        <i class="bi bi-map me-1 text-warning"></i>Quest Board
+                    <a class="nav-link" href="{% url 'quest:list' %}">
+                        <i class="bi bi-map me-1"></i>Quest Board
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-light" href="{% url 'campaign_manager:about' %}">
-                        <i class="bi bi-book me-1 text-warning"></i>About West Marches
+                    <a class="nav-link" href="{% url 'session-list' %}">
+                        <i class="bi bi-journal-text me-1"></i>Chronicles
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'campaign_manager:about' %}">
+                        <i class="bi bi-book me-1"></i>About West Marches
+                    </a>
+                </li>
+
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'profile-detail' %}">
+                            <i class="bi bi-person-badge me-1"></i>My Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <form method="post" action="{% url 'logout' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-blackberry ms-lg-1">
+                                Logout
+                            </button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="btn btn-sm btn-outline-coffee ms-lg-1" href="{% url 'login' %}">
+                            Log In
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-sm btn-indigo" href="{% url 'register' %}">
+                            Register
+                        </a>
+                    </li>
+                {% endif %}
             </ul>
         </div>
     </div>

@@ -25,21 +25,35 @@
                 Level {{ object.level }} {{ object.get_character_class_display }} &mdash; Player: <strong>{{ object.player_name }}</strong>
             </p>
         </div>
-        <div class="d-flex gap-2 mt-2 mt-md-0">
-            <a href="{% url 'character:update' object.pk %}" class="btn btn-indigo px-3">
-                Edit Hero
-            </a>
-            <a href="{% url 'character:delete' object.pk %}" class="btn btn-outline-coffee px-3">
-                Delete Hero
-            </a>
-        </div>
+
+        {% if can_edit %}
+            <div class="d-flex gap-2 mt-2 mt-md-0">
+                <a href="{% url 'character:update' object.pk %}" class="btn btn-indigo px-3">
+                    Edit Hero
+                </a>
+                <a href="{% url 'character:delete' object.pk %}" class="btn btn-outline-coffee px-3">
+                    Delete Hero
+                </a>
+            </div>
+        {% endif %}
     </div>
 
     <div class="row align-items-center">
-        <div class="col-md-4 mb-3 mb-md-0">
+        <div class="col-md-4 mb-3 mb-md-0 text-center">
+            {% if object.portrait %}
+                <img src="{{ object.portrait.url }}"
+                     alt="{{ object.name }}"
+                     class="img-fluid rounded border border-2 shadow-sm mb-3"
+                     style="max-height: 240px; width: 100%; object-fit: cover; border-color: var(--blackberry-cream) !important;">
+            {% else %}
+                <div class="p-4 rounded guild-subpanel text-center mb-3">
+                    <span class="small fw-semibold fst-italic">No portrait inscribed yet</span>
+                </div>
+            {% endif %}
+
             <div class="p-3 rounded guild-subpanel text-center">
                 <span class="text-uppercase small fw-bold d-block">Adventurer Rank</span>
-                <span class="fs-5 fw-bold fantasy-font">{{ object.level }}</span>
+                <span class="fs-5 fw-bold fantasy-font">{{ object.level | level_tier }}</span>
             </div>
         </div>
         <div class="col-md-8">
@@ -55,9 +69,11 @@
         <div class="guild-card p-4 h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h3 class="mb-0">Adventurer's Satchel</h3>
-                <a href="{% url 'character:item-create' %}?character={{ object.pk }}" class="btn btn-blackberry px-3">
-                    + Add Loot
-                </a>
+                {% if can_edit %}
+                    <a href="{% url 'character:item-create' %}?character={{ object.pk }}" class="btn btn-blackberry px-3">
+                        + Add Loot
+                    </a>
+                {% endif %}
             </div>
 
             {% if object.inventory.all %}
@@ -69,7 +85,9 @@
                             <th class="text-center">Qty</th>
                             <th class="text-center">Requires Attunement</th>
                             <th class="text-center">Attuned</th>
-                            <th class="text-end">Actions</th>
+                            {% if can_edit %}
+                                <th class="text-end">Actions</th>
+                            {% endif %}
                         </tr>
                     </thead>
                     <tbody>
@@ -96,14 +114,16 @@
                                     <span>&mdash;</span>
                                 {% endif %}
                             </td>
-                            <td class="text-end text-nowrap">
-                                <a href="{% url 'character:item-update' item.pk %}" class="btn btn-sm btn-indigo px-3 me-1">
-                                    Edit
-                                </a>
-                                <a href="{% url 'character:item-delete' item.pk %}" class="btn btn-sm btn-outline-coffee px-3">
-                                    Delete
-                                </a>
-                            </td>
+                            {% if can_edit %}
+                                <td class="text-end text-nowrap">
+                                    <a href="{% url 'character:item-update' item.pk %}" class="btn btn-sm btn-indigo px-3 me-1">
+                                        Edit
+                                    </a>
+                                    <a href="{% url 'character:item-delete' item.pk %}" class="btn btn-sm btn-outline-coffee px-3">
+                                        Delete
+                                    </a>
+                                </td>
+                            {% endif %}
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -115,12 +135,12 @@
         </div>
     </div>
 
-    <!-- Assigned Quests Sidebar -->
+    <!-- Assigned Quests & Sessions Sidebar -->
     <div class="col-lg-4">
         <div class="guild-card p-4 h-100">
             <h4 class="mb-3">Expeditions</h4>
             {% if object.quests.all %}
-                <ul class="list-group list-group-flush bg-transparent">
+                <ul class="list-group list-group-flush bg-transparent mb-4">
                     {% for quest in object.quests.all %}
                     <li class="list-group-item bg-transparent px-0 border-bottom card-divider">
                         <h6 class="mb-1 fw-bold"><a href="{% url 'quest:detail' quest.pk %}">{{ quest.title }}</a></h6>
@@ -131,7 +151,21 @@
                     {% endfor %}
                 </ul>
             {% else %}
-                <p class="fst-italic">Not yet assigned to any expeditions.</p>
+                <p class="fst-italic mb-4">Not yet assigned to any expeditions.</p>
+            {% endif %}
+
+            <h4 class="mb-3">Chronicles Attended</h4>
+            {% if object.attended_sessions.all %}
+                <ul class="list-group list-group-flush bg-transparent">
+                    {% for session in object.attended_sessions.all %}
+                    <li class="list-group-item bg-transparent px-0 border-bottom card-divider">
+                        <h6 class="mb-1 fw-bold"><a href="{% url 'session-detail' session.pk %}">{{ session.title }}</a></h6>
+                        <div class="small">{{ session.session_date|date:"M j, Y" }}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="fst-italic mb-0">No session chronicles recorded yet.</p>
             {% endif %}
         </div>
     </div>

@@ -2,11 +2,18 @@
     <div class="container">
         <p class="mb-1 fantasy-font fw-bold">West Marches Campaign Manager</p>
         <small>
-            <a href="{% url 'campaign_manager:dmscreen' %}" class="text-secondary text-decoration-none me-2">DM screen</a> &bull;
-            <a href="{% url 'character:list' %}" class="text-secondary text-decoration-none mx-2">Adventurers</a> &bull;
-            <a href="{% url 'character:item-list' %}" class="text-secondary text-decoration-none mx-2">Inventory Vault</a> &bull;
-            <a href="{% url 'quest:list' %}" class="text-secondary text-decoration-none mx-2">Quest Board</a> &bull;
-            <a href="{% url 'campaign_manager:about' %}" class="ms-2">About West Marches</a>
+            <a href="{% url 'campaign_manager:dmscreen' %}" class="me-2">DM screen</a> &bull;
+            <a href="{% url 'character:list' %}" class="mx-2">Adventurers</a> &bull;
+            <a href="{% url 'character:item-list' %}" class="mx-2">Inventory Vault</a> &bull;
+            <a href="{% url 'quest:list' %}" class="mx-2">Quest Board</a> &bull;
+            <a href="{% url 'session-list' %}" class="mx-2">Chronicles</a> &bull;
+            <a href="{% url 'campaign_manager:about' %}" class="mx-2">About West Marches</a>
+            {% if user.is_authenticated %}
+                &bull; <a href="{% url 'profile-detail' %}" class="ms-2">My Profile</a>
+            {% else %}
+                &bull; <a href="{% url 'login' %}" class="mx-2">Log In</a>
+                &bull; <a href="{% url 'register' %}" class="ms-2">Register</a>
+            {% endif %}
         </small>
     </div>
 </footer>

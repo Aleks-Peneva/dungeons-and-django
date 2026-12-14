@@ -11,7 +11,7 @@ from accounts.models import PlayerProfile
 class GuildRegisterView(CreateView):
     form_class = GuildUserCreationForm
     template_name = 'accounts/register.html'
-    success_url = reverse_lazy('home')
+    success_url = reverse_lazy('campaign_manager:dmscreen')
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -24,7 +24,7 @@ class GuildLoginView(LoginView):
     redirect_authenticated_user = True
 
 class GuildLogoutView(LogoutView):
-    next_page = reverse_lazy('home')
+    next_page = reverse_lazy('campaign_manager:dmscreen')
 
 
 class ProfileDetailView(LoginRequiredMixin, DetailView):
