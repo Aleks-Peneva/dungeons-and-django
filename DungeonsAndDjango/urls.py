@@ -24,6 +24,7 @@ urlpatterns = [
     path('', include('campaign_manager.urls')),
     path('character/', include('character.urls')),
     path('quest/', include('quest.urls')),
+    path('accounts/', include('accounts.urls')),
 ]
 
 if settings.DEBUG:
