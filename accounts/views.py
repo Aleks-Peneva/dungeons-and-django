@@ -6,6 +6,7 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, UpdateView
 from accounts.forms import GuildUserCreationForm, GuildUserLoginForm, ProfileUpdateForm
 from accounts.models import PlayerProfile
+from campaign_manager.tasks import run_asyn_task, send_welcome_email_async
 
 
 class GuildRegisterView(CreateView):
@@ -16,6 +17,13 @@ class GuildRegisterView(CreateView):
     def form_valid(self, form):
         response = super().form_valid(form)
         login(self.request, self.object, backend='django.contrib.auth.backends.ModelBackend')
+        run_asyn_task(
+            send_welcome_email_async(
+                self.object.email,
+                # self.object.display_name
+                self.object.profile.display_name,
+            )
+        )
         return response
 
 class GuildLoginView(LoginView):
