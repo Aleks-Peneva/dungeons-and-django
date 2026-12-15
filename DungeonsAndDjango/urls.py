@@ -26,6 +26,7 @@ urlpatterns = [
     path('quest/', include('quest.urls')),
     path('accounts/', include('accounts.urls')),
     path('chronicles/', include('chronicles.urls')),
+    path('api/', include('api.urls')),
 ]
 
 if settings.DEBUG:

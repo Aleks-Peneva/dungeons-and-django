@@ -7,7 +7,8 @@
             <a href="{% url 'character:item-list' %}" class="mx-2">Inventory Vault</a> &bull;
             <a href="{% url 'quest:list' %}" class="mx-2">Quest Board</a> &bull;
             <a href="{% url 'session-list' %}" class="mx-2">Chronicles</a> &bull;
-            <a href="{% url 'campaign_manager:about' %}" class="mx-2">About West Marches</a>
+            <a href="{% url 'campaign_manager:about' %}" class="mx-2">About West Marches</a> &bull;
+            <a href="{% url 'api-character-list' %}" class="mx-2">REST API</a>
             {% if user.is_authenticated %}
                 &bull; <a href="{% url 'profile-detail' %}" class="ms-2">My Profile</a>
             {% else %}
@@ -17,3 +18,4 @@
         </small>
     </div>
 </footer>
+
