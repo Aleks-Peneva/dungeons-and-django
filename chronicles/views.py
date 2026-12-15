@@ -21,7 +21,7 @@ class GameSessionCreateView(LoginRequiredMixin, DungeonMasterRequiredMixin, Crea
     model = GameSession
     form_class = GameSessionCreateForm
     template_name = 'chronicles/session_form.html'
-    success_url = reverse_lazy('session_list')
+    success_url = reverse_lazy('session-list')
 
     def form_valid(self, form):
         form.instance.dungeon_master = self.request.user
@@ -33,7 +33,7 @@ class GameSessionUpdateView(LoginRequiredMixin, OwnerOrDungeonMasterRequiredMixi
     template_name = 'chronicles/session_form.html'
 
     def get_success_url(self):
-        return reverse_lazy('session_detail', kwargs={'pk': self.object.pk})
+        return reverse_lazy('session-detail', kwargs={'pk': self.object.pk})
 
 class GameSessionDeleteView(LoginRequiredMixin, OwnerOrDungeonMasterRequiredMixin, DeleteView):
     model = GameSession

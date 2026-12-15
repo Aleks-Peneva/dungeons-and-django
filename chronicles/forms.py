@@ -45,7 +45,7 @@ class BaseGameSessionForm(forms.ModelForm):
                 'type': 'date',
             }),
             'featured_quest': forms.Select(attrs={'class': 'form-select'}),
-            'attendees': forms.SelectMultiple(attrs={'class': 'form-select', 'size': 6}),
+            'attendees': forms.CheckboxSelectMultiple(),
             'xp_awarded': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
             'gold_awarded': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
             'summary': forms.Textarea(attrs={
@@ -55,30 +55,34 @@ class BaseGameSessionForm(forms.ModelForm):
             }),
         }
 
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            self.fields['attendees'].queryset = PlayerCharacter.objects.filter(alive=True)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['attendees'].queryset = PlayerCharacter.objects.filter(alive=True)
 
-        def clean_session_date(self):
-            session_date = self.cleaned_data.get('session_date')
-            if session_date and session_date > date.today():
-                raise forms.ValidationError('Session date cannot be in the future.')
-            return session_date
+    def clean_session_date(self):
+        session_date = self.cleaned_data.get('session_date')
+        if session_date and session_date > date.today():
+            raise forms.ValidationError('Session date cannot be in the future.')
+        return session_date
 
-        def clean(self):
-            cleaned_data = super().clean()
-            attendees = cleaned_data.get('attendees')
-            xp_awarded = cleaned_data.get('xp_awarded')
+    def clean(self):
+        cleaned_data = super().clean()
+        attendees = cleaned_data.get('attendees')
+        xp_awarded = cleaned_data.get('xp_awarded')
 
-            if xp_awarded and xp_awarded > 0 and not attendees:
-                self.add_error('attendees', 'Choose at least one character to award XP to.')
+        if xp_awarded and xp_awarded > 0 and not attendees:
+            self.add_error('attendees', 'Choose at least one character to award XP to.')
 
-            return cleaned_data
+        return cleaned_data
 
-class GameSessionCreateForm(forms.ModelForm):
-    pass
+class GameSessionCreateForm(BaseGameSessionForm):
+    class Meta(BaseGameSessionForm.Meta):
+        pass
 
-class GameSessionUpdateForm(forms.ModelForm):
+class GameSessionUpdateForm(BaseGameSessionForm):
+    class Meta(BaseGameSessionForm.Meta):
+        pass
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['session_date'].disabled = True

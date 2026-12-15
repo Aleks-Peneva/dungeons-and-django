@@ -69,36 +69,36 @@ class InventoryItemForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Item properties,charges, damage...'}),
         }
 
-        def __init__(self, *args, user=None, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
             super().__init__(*args, **kwargs)
             if user and user.is_authenticated:
                 is_dm = user.is_superuser or user.groups.filter(name='DungeonMasters').exists()
                 if not is_dm:
                     self.fields['character'].queryset = PlayerCharacter.objects.filter(owner=user)
 
-        def clean(self):
-            cleaned_data = super().clean()
-            character = cleaned_data.get('character')
-            is_attuned = cleaned_data.get('is_attuned')
-            requires_attunement = cleaned_data.get('requires_attunement')
-            quantity = cleaned_data.get('quantity') or 1
+    def clean(self):
+        cleaned_data = super().clean()
+        character = cleaned_data.get('character')
+        is_attuned = cleaned_data.get('is_attuned')
+        requires_attunement = cleaned_data.get('requires_attunement')
+        quantity = cleaned_data.get('quantity') or 1
 
-            if is_attuned and not requires_attunement:
-                self.add_error(
-                    'is_attuned',
-                    "This item does not require attunement, so you can't attune it."
+        if is_attuned and not requires_attunement:
+            self.add_error(
+                'is_attuned',
+                "This item does not require attunement, so you can't attune it."
+            )
+
+        if character and is_attuned and not requires_attunement:
+            attuned_items = character.inventory.filter(is_attuned=True)
+            if self.instance.pk:
+                attuned_items = attuned_items.exclude(pk=self.instance.pk)
+
+            existing_attuned_count = attuned_items.aggregate(total=Sum('quantity'))['total'] or 0
+
+            if existing_attuned_count + quantity > 3:
+                raise ValidationError(
+                    f"{character.name} is already attuned to 3 magic items, they need to unattune from one of them first."
                 )
 
-            if character and is_attuned and not requires_attunement:
-                attuned_items = character.inventory.filter(is_attuned=True)
-                if self.instance.pk:
-                    attuned_items = attuned_items.exclude(pk=self.instance.pk)
-
-                existing_attuned_count = attuned_items.aggregate(total=Sum('quantity'))['total'] or 0
-
-                if existing_attuned_count + quantity > 3:
-                    raise ValidationError(
-                        f"{character.name} is already attuned to 3 magic items, they need to unattune from one of them first."
-                    )
-
-            return cleaned_data
+        return cleaned_data

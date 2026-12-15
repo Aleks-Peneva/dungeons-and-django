@@ -8,9 +8,11 @@
         <h1 class="mb-0 fw-bold"><i class="bi bi-people-fill me-2"></i>Guild Roster</h1>
         <p class="mb-0">Active mercenaries and explorers of the frontier</p>
     </div>
-    <a href="{% url 'character:create' %}" class="btn btn-blackberry">
-        <i class="bi bi-plus-circle me-1"></i> Recruit Adventurer
-    </a>
+    {% if user.is_authenticated %}
+        <a href="{% url 'character:create' %}" class="btn btn-blackberry">
+            <i class="bi bi-plus-circle me-1"></i> Recruit Adventurer
+        </a>
+    {% endif %}
 </div>
 
 <!-- Filter & Sort Bar -->
@@ -43,10 +45,25 @@
                 {% endif %}
             </div>
             <div class="card-body d-flex flex-column">
-                <h4 class="card-title fw-bold mb-1">
-                    <a href="{% url 'character:detail' character.pk %}">{{ character.name }}</a>
-                </h4>
-                <h6 class="fst-italic mb-3">{{ character.get_character_class_display }} &bull; Played by {{ character.player_name }}</h6>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    {% if character.portrait %}
+                        <img src="{{ character.portrait.url }}"
+                             alt="{{ character.name }}"
+                             class="rounded-circle border border-2 flex-shrink-0"
+                             style="width: 56px; height: 56px; object-fit: cover; border-color: var(--blackberry-cream) !important;">
+                    {% else %}
+                        <div class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold badge-blackberry flex-shrink-0"
+                             style="width: 56px; height: 56px;">
+                            {{ character.name|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                    <div>
+                        <h4 class="card-title fw-bold mb-1">
+                            <a href="{% url 'character:detail' character.pk %}">{{ character.name }}</a>
+                        </h4>
+                        <h6 class="fst-italic mb-0">{{ character.get_character_class_display }} &bull; Played by {{ character.player_name }}</h6>
+                    </div>
+                </div>
 
                 <div class="mb-3">
                     <span class="badge badge-indigo">
@@ -65,14 +82,18 @@
                     <a href="{% url 'character:detail' character.pk %}" class="btn btn-blackberry px-3">
                         Inspect Sheet
                     </a>
-                    <div class="d-flex gap-2">
-                        <a href="{% url 'character:update' character.pk %}" class="btn btn-indigo px-3">
-                            Edit
-                        </a>
-                        <a href="{% url 'character:delete' character.pk %}" class="btn btn-outline-coffee px-3">
-                            Delete
-                        </a>
-                    </div>
+                    {% if user.is_authenticated %}
+                        {% if user == character.owner or user.is_superuser %}
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'character:update' character.pk %}" class="btn btn-indigo px-3">
+                                    Edit
+                                </a>
+                                <a href="{% url 'character:delete' character.pk %}" class="btn btn-outline-coffee px-3">
+                                    Delete
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -82,7 +103,9 @@
         <div class="guild-card p-5 text-center">
             <h3>The Tavern is Empty</h3>
             <p class="mb-3">No adventurers match this filter or have signed the guild ledger yet.</p>
-            <a href="{% url 'character:create' %}" class="btn btn-blackberry">Recruit First Adventurer</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'character:create' %}" class="btn btn-blackberry">Recruit First Adventurer</a>
+            {% endif %}
         </div>
     </div>
     {% endfor %}

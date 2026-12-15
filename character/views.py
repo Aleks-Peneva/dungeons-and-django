@@ -20,7 +20,7 @@ class CharacterListView(ListView):
 
         if status == 'alive':
             queryset = queryset.filter(alive=True)
-        elif status == 'fallen':
+        elif status in ('fallen', 'dead'):
             queryset = queryset.filter(alive=False)
 
         if sort == 'level_asc':
@@ -37,7 +37,7 @@ class CharacterDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
-        context['can-edit'] = user.is_authenticated and (self.object.owner == user or is_dungeon_master(user))
+        context['can_edit'] = user.is_authenticated and (self.object.owner == user or is_dungeon_master(user))
         return context
 
 class CharacterCreateView(LoginRequiredMixin, CreateView):

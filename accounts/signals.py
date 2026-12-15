@@ -6,9 +6,10 @@ from django.contrib.auth.models import Group
 @receiver(post_save, sender=GuildUser)
 def create_player_profile(sender, instance, created, **kwargs):
     if created:
-        PlayerProfile.objects.create(
+        PlayerProfile.objects.get_or_create(
             user=instance,
-            display_name=instance.email.split('@')[0],
+            defaults={'display_name': instance.email.split('@')[0]},
         )
-        players_group, _ = GuildUser.objects.get_or_create('Players')
-        instance.groups.add(players_group)
+        players_group = Group.objects.filter(name='Players').first()
+        if players_group:
+            instance.groups.add(players_group)

@@ -4,7 +4,7 @@ from quest.models import Quest
 
 register = template.Library()
 
-@register.filter(name='level-tier')
+@register.filter(name='level_tier')
 def level_tier(level):
     try:
         lvl = int(level)

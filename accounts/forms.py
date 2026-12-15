@@ -1,6 +1,9 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+
 from .models import PlayerProfile
 
 GuildUser = get_user_model()
@@ -19,25 +22,68 @@ class GuildUserCreationForm(UserCreationForm):
             'placeholder': 'tasha@cauldron.com',
         }),
     )
+    password1 = forms.CharField(
+        label='Secret Passphrase',
+        strip=False,
+        help_text='Minimum 8 characters; avoid common words.',
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Create a strong password',
+        }),
+    )
+    password2 = forms.CharField(
+        label='Confirm Passphrase',
+        strip=False,
+        help_text='Enter the same password again for verification.',
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Repeat your password',
+        }),
+    )
 
     class Meta:
         model = GuildUser
         fields = ('email',)
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields['password1'].label = 'Password'
-        self.fields['password1'].help_text = 'Minimum 8 characters; avoid common words.'
-        self.fields['password1'].widget.attrs.update({
-            'class': 'form-control',
-            'placeholder': 'Create a strong password',
-        })
-        self.fields['password2'].label = 'Confirm Password'
-        self.fields['password2'].help_text = 'Enter the same password again for verification.'
-        self.fields['password2'].widget.attrs.update({
-            'class': 'form-control',
-            'placeholder': 'Repeat your password',
-        })
+    # def __init__(self, *args, **kwargs):
+    #     super().__init__(*args, **kwargs)
+    #     self.fields['password1'].label = 'Password'
+    #     self.fields['password1'].help_text = 'Minimum 8 characters; avoid common words.'
+    #     self.fields['password1'].widget.attrs.update({
+    #         'class': 'form-control',
+    #         'placeholder': 'Create a strong password',
+    #     })
+    #     self.fields['password2'].label = 'Confirm Password'
+    #     self.fields['password2'].help_text = 'Enter the same password again for verification.'
+    #     self.fields['password2'].widget.attrs.update({
+    #         'class': 'form-control',
+    #         'placeholder': 'Repeat your password',
+    #     })
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email', '').strip().lower()
+        if GuildUser.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('An adventurer with this email is already registered.')
+        return email
+
+    def clean_password2(self):
+        password1 = self.cleaned_data.get('password1')
+        password2 = self.cleaned_data.get('password2')
+        if password1 and password2 and password1 != password2:
+            raise forms.ValidationError('The two password fields did not match.')
+        if password2:
+            try:
+                validate_password(password2, self.instance)
+            except ValidationError as error:
+                self.add_error('password2', error)
+        return password2
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.set_password(self.cleaned_data['password1'])
+        if commit:
+            user.save()
+        return user
 
 
 class GuildUserLoginForm(AuthenticationForm):
