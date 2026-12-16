@@ -12,7 +12,7 @@ from campaign_manager.tasks import run_async_task, send_welcome_email_async
 class GuildRegisterView(CreateView):
     form_class = GuildUserCreationForm
     template_name = 'accounts/register.html'
-    success_url = reverse_lazy('campaign_manager:dmscreen')
+    success_url = reverse_lazy('campaign_manager:home')
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -32,7 +32,7 @@ class GuildLoginView(LoginView):
     redirect_authenticated_user = True
 
 class GuildLogoutView(LogoutView):
-    next_page = reverse_lazy('campaign_manager:dmscreen')
+    next_page = reverse_lazy('campaign_manager:home')
 
 
 class ProfileDetailView(LoginRequiredMixin, DetailView):

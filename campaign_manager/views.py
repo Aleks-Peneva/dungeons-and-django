@@ -8,7 +8,7 @@ from quest.models import Quest
 
 # this page serves as your DM screen - a dashboard aggregating data across all apps
 class DMScreenView(TemplateView):
-    template_name = 'campaign_manager/dmscreen.html'
+    template_name = 'campaign_manager/home.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
