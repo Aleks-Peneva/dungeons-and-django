@@ -8,9 +8,11 @@
         <h1 class="mb-0 fw-bold"><i class="bi bi-pin-map-fill me-2"></i>Tavern Quest Board</h1>
         <p class="mb-0">Rumours, bounties, and uncharted hexes awaiting brave souls</p>
     </div>
-    <a href="{% url 'quest:create' %}" class="btn btn-blackberry">
-        <i class="bi bi-feather me-1"></i> Post New Rumour
-    </a>
+    {% if is_dm %}
+        <a href="{% url 'quest:create' %}" class="btn btn-blackberry">
+            <i class="bi bi-feather me-1"></i> Post New Rumour
+        </a>
+    {% endif %}
 </div>
 
 <!-- Filter & Sort Bar -->
@@ -65,14 +67,18 @@
 
                 <div class="pt-3 border-top card-divider d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <a href="{% url 'quest:detail' quest.pk %}" class="btn btn-sm btn-blackberry">Read Notice</a>
-                    <div class="d-flex gap-2">
-                        <a href="{% url 'quest:update' quest.pk %}" class="btn btn-indigo px-3">
-                            Edit
-                        </a>
-                        <a href="{% url 'quest:delete' quest.pk %}" class="btn btn-outline-coffee px-3">
-                            Delete
-                        </a>
-                    </div>
+                    {% if user.is_authenticated %}
+                        {% if is_dm or user == quest.created_by %}
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'quest:update' quest.pk %}" class="btn btn-indigo px-3">
+                                    Edit
+                                </a>
+                                <a href="{% url 'quest:delete' quest.pk %}" class="btn btn-outline-coffee px-3">
+                                    Delete
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -82,7 +88,9 @@
         <div class="guild-card p-5 text-center">
             <h3>The Quest Board is Bare</h3>
             <p class="mb-3">Pin a new rumour or dungeon hook to entice your players.</p>
-            <a href="{% url 'quest:create' %}" class="btn btn-blackberry">Post a Quest</a>
+            {% if is_dm %}
+                <a href="{% url 'quest:create' %}" class="btn btn-blackberry">Post a Quest</a>
+            {% endif %}
         </div>
     </div>
     {% endfor %}

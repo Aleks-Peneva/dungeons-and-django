@@ -9,9 +9,11 @@
         <h1 class="mb-0 fw-bold"><i class="bi bi-gem me-2"></i>Guild Vault &amp; Armory</h1>
         <p class="mb-0">Complete ledger of equipment, magic relics, and supplies across all adventurers</p>
     </div>
-    <a href="{% url 'character:item-create' %}" class="btn btn-blackberry">
-        <i class="bi bi-plus-circle me-1"></i> Log New Item
-    </a>
+    {% if user.is_authenticated %}
+        <a href="{% url 'character:item-create' %}" class="btn btn-blackberry">
+            <i class="bi bi-plus-circle me-1"></i> Log New Item
+        </a>
+    {% endif %}
 </div>
 
 <div class="mb-4 d-flex gap-2">
@@ -34,7 +36,9 @@
                     <th class="text-center">Qty</th>
                     <th class="text-center">Requires Attunement</th>
                     <th class="text-center">Attuned</th>
-                    <th class="text-end">Actions</th>
+                    {% if user.is_authenticated %}
+                        <th class="text-end">Actions</th>
+                    {% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -66,14 +70,20 @@
                             <span>&mdash;</span>
                         {% endif %}
                     </td>
-                    <td class="text-end text-nowrap">
-                        <a href="{% url 'character:item-update' item.pk %}" class="btn btn-sm btn-indigo px-3 me-1">
-                            Edit
-                        </a>
-                        <a href="{% url 'character:item-delete' item.pk %}" class="btn btn-sm btn-outline-coffee px-3">
-                            Delete
-                        </a>
-                    </td>
+                    {% if user.is_authenticated %}
+                        <td class="text-end text-nowrap">
+                            {% if user == item.character.owner or user.is_superuser %}
+                                <a href="{% url 'character:item-update' item.pk %}" class="btn btn-sm btn-indigo px-3 me-1">
+                                    Edit
+                                </a>
+                                <a href="{% url 'character:item-delete' item.pk %}" class="btn btn-sm btn-outline-coffee px-3">
+                                    Delete
+                                </a>
+                            {% else %}
+                                <span class="small fst-italic">View Only</span>
+                            {% endif %}
+                        </td>
+                    {% endif %}
                 </tr>
                 {% endfor %}
             </tbody>
@@ -83,10 +93,12 @@
     <div class="text-center py-5">
         <h3>The Guild Vault is Empty</h3>
         <p class="mb-3">No equipment or treasure has been recorded yet. Create an adventurer first, then assign items to their satchel.</p>
-        <div class="d-flex justify-content-center gap-2">
-            <a href="{% url 'character:create' %}" class="btn btn-outline-coffee">Recruit Adventurer</a>
-            <a href="{% url 'character:item-create' %}" class="btn btn-blackberry">Log First Item</a>
-        </div>
+        {% if user.is_authenticated %}
+            <div class="d-flex justify-content-center gap-2">
+                <a href="{% url 'character:create' %}" class="btn btn-outline-coffee">Recruit Adventurer</a>
+                <a href="{% url 'character:item-create' %}" class="btn btn-blackberry">Log First Item</a>
+            </div>
+        {% endif %}
     </div>
     {% endif %}
 </div>
