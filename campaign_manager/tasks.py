@@ -7,7 +7,7 @@ from django.core.mail import send_mail
 
 logger = logging.getLogger(__name__)
 
-def run_asyn_task(coro):
+def run_async_task(coro):
     def _runner():
         try:
             asyncio.run(coro)
@@ -40,4 +40,30 @@ async def send_welcome_email_async(user_email: str, display_name: str):
     )
     logger.info(f"Sent welcome email to {user_email}")
 
-# TODO: another async task, e.g. gold distribution after session
+async def process_session_chronicles_async(session_id: int):
+    await asyncio.sleep(0.2)
+
+    def _sync_db_work():
+        from chronicles.models import GameSession
+
+        session = (GameSession.objects.select_related('featured_quest','dungeon_master')
+                   .prefetch_related('attendees')
+                   # .filter(session_id=session_id)
+                   .filter(pk=session_id)
+                   .first()
+        )
+        if not session:
+            return
+
+        if session.featured_quest and session.featured_quest.status == 'DISCOVERED':
+            session.featured_quest.status = 'IN_PROGRESS'
+            session.featured_quest.save(update_fields=['status'])
+
+        # attendee_names = ", ".join(c.name for c in session.attendees.all()) or None
+        attendee_names = ", ".join(c.name for c in session.attendees.all()) or "None"
+        logger.info(
+            f"Async Chornicle Processed [Session {session.pk} - {session.title}: {session.xp_awarded} XP,"
+            f"{session.gold_awarded} GP awarded to {attendee_names}."
+        )
+
+    await asyncio.to_thread(_sync_db_work)

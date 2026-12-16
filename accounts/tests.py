@@ -1,8 +1,10 @@
+import asyncio
+from django.core import mail
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
-
+from campaign_manager.tasks import send_welcome_email_async
 from accounts.forms import ProfileUpdateForm, GuildUserCreationForm
 
 GuildUser = get_user_model()
@@ -52,6 +54,11 @@ class AccountsAndAuthTest(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn('email', form.errors)
 
-
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+    def test_async_welcome_email_dispatches_message(self):
+        asyncio.run(send_welcome_email_async('igni@grinners.org', 'Igni'))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('Igni', mail.outbox[0].body)
+        self.assertEqual(mail.outbox[0].to, ['igni@grinners.org'])
 
 

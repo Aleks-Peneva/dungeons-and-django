@@ -42,3 +42,4 @@ class GameSessionListAPIView(generics.ListAPIView):
     queryset = GameSession.objects.select_related('dungeon_master','featured_quest').all()
     serializer_class = GameSessionSerializer
     permission_classes = [permissions.AllowAny]
+

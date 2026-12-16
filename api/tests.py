@@ -13,7 +13,7 @@ class RestApiTest(TestCase):
         self.player = GuildUser.objects.create_user(email='player1@guild.org', password='Password123!')
         self.other_user = GuildUser.objects.create_user(email='player2@guild.org', password='Password123!')
         self.dm_user = GuildUser.objects.create_user(email='dm@guild.org', password='Password123!')
-        dm_group = Group.objects.create(name='DungeonMasters')
+        dm_group, _ = Group.objects.get_or_create(name='DungeonMasters')
         self.dm_user.groups.add(dm_group)
 
         self.character = PlayerCharacter.objects.create(
