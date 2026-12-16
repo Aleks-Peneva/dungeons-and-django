@@ -1,3 +1,79 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import TestCase
+from django.urls import reverse
+from campaign_manager.templatetags.guild_extras import level_tier
+from character.forms import PlayerCharacterUpdateForm, InventoryItemForm
+from character.models import PlayerCharacter, InventoryItem
 
-# Create your tests here.
+GuildUser = get_user_model()
+
+class CharacterAndInventoryTests(TestCase):
+    def setUp(self):
+        self.owner = GuildUser.objects.create_user(email='player1@guild.org', password='Password123!')
+        self.other_user = GuildUser.objects.create_user(email='player2@guild.org', password='Password123!')
+        self.dm_user = GuildUser.objects.create_user(email='dm@guild.org', password='Password123!')
+        dm_group = Group.objects.create(name='DungeonMasters')
+        self.dm_user.groups.add(dm_group)
+        self.character = PlayerCharacter.objects.create(
+            name='Nika',
+            player_name='Aleks',
+            character_class='PALADIN',
+            level=7,
+            alive=True,
+            owner=self.owner,
+        )
+
+    def test_character_update_form_disables_name_field(self):
+        form = PlayerCharacterUpdateForm(instance=self.character)
+        self.assertTrue(form.fields['name'].disabled)
+
+    def test_inventory_form_blocks_attuning_unattunable_item(self):
+        form = InventoryItemForm(
+            data={
+                # 'character': self.character,
+                'character': self.character.pk,
+                'name': '50ft. hemp rope',
+                'quantity': 1,
+                'requires_attunement': False,
+                'is_attuned': True,
+            },
+            user=self.owner,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn('is_attuned', form.errors)
+
+    def test_inventory_form_enforces_three_attuned_items_cap(self):
+        InventoryItem.objects.create(
+            character=self.character,
+            name='Ring of Protection',
+            quantity=3,
+            requires_attunement=True,
+            is_attuned=True,
+        )
+        form = InventoryItemForm(
+            data={
+                'character': self.character.pk,
+                'name': 'Boots of Elvenkind',
+                'quantity': 1,
+                'requires_attunement': True,
+                'is_attuned': True,
+            },
+            user=self.owner,
+        )
+        self.assertFalse(form.is_valid())
+
+    def test_anonymous_user_redirected_from_character_create(self):
+        response = self.client.get(reverse('character:create'))
+        self.assertEqual(response.status_code, 302)
+
+    def test_non_owner_gets_403_on_character_update(self):
+        url = reverse('character:update', kwargs={'pk': self.character.pk})
+        self.client.force_login(self.other_user)
+        self.assertEqual(self.client.get(url).status_code, 403)
+
+    def test_level_tier_filter(self):
+        self.assertIn('Tier1',level_tier(1))
+        self.assertIn('Tier2',level_tier(2))
+        self.assertIn('Tier3',level_tier(3))
+        self.assertIn('Tier4',level_tier(4))
