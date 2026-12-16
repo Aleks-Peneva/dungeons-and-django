@@ -59,3 +59,15 @@ class ChroniclesTests(TestCase):
         self.client.force_login(self.player)
         response = self.client.get(reverse('session-create'))
         self.assertEqual(response.status_code, 403)
+
+    def test_session_update_form_disables_session_data(self):
+        session = GameSession.objects.create(
+            title='On the road to Bazzoxan',
+            session_date=date.today(),
+            dungeon_master=self.dm,
+            xp_awarded=100,
+            gold_awarded=100,
+            summary='The party travels to Bazzoxan through the demonic wastes.',
+        )
+        form = GameSessionUpdateForm(instance=session)
+        self.assertTrue(form.fields['session_date'].disabled)
