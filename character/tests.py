@@ -67,13 +67,31 @@ class CharacterAndInventoryTests(TestCase):
         response = self.client.get(reverse('character:create'))
         self.assertEqual(response.status_code, 302)
 
-    def test_non_owner_gets_403_on_character_update(self):
+    def test_non_owner_gets_403_on_character_update_but_dm_gets_200(self):
         url = reverse('character:update', kwargs={'pk': self.character.pk})
         self.client.force_login(self.other_user)
         self.assertEqual(self.client.get(url).status_code, 403)
+
+        self.client.force_login(self.dm_user)
+        self.assertEqual(self.client.get(url).status_code, 200)
 
     def test_level_tier_filter(self):
         self.assertIn('Tier1',level_tier(1))
         self.assertIn('Tier2',level_tier(2))
         self.assertIn('Tier3',level_tier(3))
         self.assertIn('Tier4',level_tier(4))
+
+    def test_inventory_form_filters_character_queryset_for_regular_player(self):
+        other_char = PlayerCharacter.objects.create(
+            name='Yuzu',
+            player_name='Ash',
+            character_class='WIZARD',
+            level=7,
+            alive=True,
+            owner=self.other_user,
+        )
+        form = InventoryItemForm(user=self.owner)
+        qs = form.fields['character'].queryset
+        # self.assertIn(self.character.pk, qs)
+        self.assertIn(self.character, qs)
+        self.assertNotIn(other_char, qs)

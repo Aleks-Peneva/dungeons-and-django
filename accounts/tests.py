@@ -3,7 +3,7 @@ from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts.forms import ProfileUpdateForm
+from accounts.forms import ProfileUpdateForm, GuildUserCreationForm
 
 GuildUser = get_user_model()
 
@@ -38,5 +38,20 @@ class AccountsAndAuthTest(TestCase):
         # form = ProfileUpdateForm(instance=user)
         form = ProfileUpdateForm(instance=user.profile)
         self.assertTrue(form.fields['email'].disabled)
+
+
+    def test_registration_form_rejects_case_insensitive_duplicate_email(self):
+        GuildUser.objects.create_user(email='igni@grinners.org', password='Password123!')
+        form = GuildUserCreationForm(
+            data={
+                'email': 'IGNI@grinners.org',
+                'password1': 'OtherPassword123!',
+                'password2': 'OtherPassword123!',
+            }
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn('email', form.errors)
+
+
 
 

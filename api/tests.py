@@ -53,3 +53,12 @@ class RestApiTest(TestCase):
         url = reverse('api-character-detail',kwargs={'pk':self.character.pk})
         response = self.client.delete(url)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_public_cannot_create_character_via_api_call(self):
+        response = self.client.post(reverse('api-character-list'),{
+            'name': 'Shadowy Guy',
+            'player_name': 'Edgelord',
+            'character_class': 'ROGUE',
+            'level': 20,
+        })
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
