@@ -54,7 +54,8 @@ class QuestForm(forms.ModelForm):
             fallen = [c.name for c in characters if not c.alive]
             if fallen and status in ['DISCOVERED', 'IN_PROGRESS']:
                 raise ValidationError(f'Dead characters must be removed from the quest: {', '.join(fallen)}')
-            return cleaned_data
+
+        return cleaned_data
 
 class QuestFilterForm(forms.Form):
     status = forms.ChoiceField(

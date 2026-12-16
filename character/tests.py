@@ -13,7 +13,7 @@ class CharacterAndInventoryTests(TestCase):
         self.owner = GuildUser.objects.create_user(email='player1@guild.org', password='Password123!')
         self.other_user = GuildUser.objects.create_user(email='player2@guild.org', password='Password123!')
         self.dm_user = GuildUser.objects.create_user(email='dm@guild.org', password='Password123!')
-        dm_group = Group.objects.create(name='DungeonMasters')
+        dm_group, _ = Group.objects.get_or_create(name='DungeonMasters')
         self.dm_user.groups.add(dm_group)
         self.character = PlayerCharacter.objects.create(
             name='Nika',
@@ -76,10 +76,10 @@ class CharacterAndInventoryTests(TestCase):
         self.assertEqual(self.client.get(url).status_code, 200)
 
     def test_level_tier_filter(self):
-        self.assertIn('Tier1',level_tier(1))
-        self.assertIn('Tier2',level_tier(2))
-        self.assertIn('Tier3',level_tier(3))
-        self.assertIn('Tier4',level_tier(4))
+        self.assertIn('Local Heroes',level_tier(1))
+        self.assertIn('Heroes of the Realm',level_tier(5))
+        self.assertIn('Masters of the Realm',level_tier(11))
+        self.assertIn('Masters of the World',level_tier(20))
 
     def test_inventory_form_filters_character_queryset_for_regular_player(self):
         other_char = PlayerCharacter.objects.create(

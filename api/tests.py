@@ -3,12 +3,13 @@ from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
+from rest_framework.test import APITestCase
 
 from character.models import PlayerCharacter
 
 GuildUser = get_user_model()
 
-class RestApiTest(TestCase):
+class RestApiTest(APITestCase):
     def setUp(self):
         self.player = GuildUser.objects.create_user(email='player1@guild.org', password='Password123!')
         self.other_user = GuildUser.objects.create_user(email='player2@guild.org', password='Password123!')

@@ -15,7 +15,8 @@ class QuestTest(TestCase):
         self.dm.groups.add(Group.objects.get(name='DungeonMasters'))
         self.fallen_char = PlayerCharacter.objects.create(
             name='Ignis',
-            player_character='Di',
+            player_name='Di',
+            character_class='BARD',
             level=6,
             alive=False,
             owner=self.player,
@@ -45,7 +46,7 @@ class QuestTest(TestCase):
                 'title': 'Dismantle the Fists of Ord',
                 'location': 'Bastions Beaker',
                 'awarding_XP': 2000,
-                'status': 'DISCOVERED',
+                'status': 'IN_PROGRESS',
                 'summary': 'Infiltrate the Bastions Beaker secret hideout and sabotage the cult.',
                 'involved_characters': [],
             }
