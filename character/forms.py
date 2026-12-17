@@ -20,7 +20,7 @@ class PlayerCharacterCreateForm(forms.ModelForm):
 
         help_texts = {
             'level': 'You can level up from level one and reach nigh godhood at level 20.',
-            'portrait': 'Optional PNG, JPG, or WebP portrait (max 2 MB).',
+            'portrait': 'Optional PNG, JPG, or WebP portrait (max 3 MB).',
         }
         error_messages = {
             'name': {

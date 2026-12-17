@@ -10,7 +10,7 @@
     </div>
     {% if is_dm %}
         <a href="{% url 'quest:create' %}" class="btn btn-blackberry">
-            <i class="bi bi-feather me-1"></i> Post New Rumour
+            <i class="bi bi-feather me-1"></i> Create New Quest
         </a>
     {% endif %}
 </div>
@@ -89,7 +89,7 @@
             <h3>The Quest Board is Bare</h3>
             <p class="mb-3">Pin a new rumour or dungeon hook to entice your players.</p>
             {% if is_dm %}
-                <a href="{% url 'quest:create' %}" class="btn btn-blackberry">Post a Quest</a>
+                <a href="{% url 'quest:create' %}" class="btn btn-blackberry">Create New Quest</a>
             {% endif %}
         </div>
     </div>

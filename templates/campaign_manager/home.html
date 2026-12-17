@@ -19,7 +19,7 @@
             <i class="bi bi-person-plus-fill me-1"></i> Recruit Adventurer
         </a>
         <a href="{% url 'quest:create' %}" class="btn btn-indigo px-4">
-            <i class="bi bi-feather me-1"></i> Post New Quest
+            <i class="bi bi-feather me-1"></i> Create New Quest
         </a>
         <a href="{% url 'character:item-create' %}" class="btn btn-outline-coffee px-4">
             <i class="bi bi-gem me-1"></i> Log Treasure
@@ -38,7 +38,7 @@
     </div>
     <div class="col-6 col-md-3">
         <div class="guild-card p-3 h-100">
-            <div class="small text-uppercase fw-bold">Open Rumours</div>
+            <div class="small text-uppercase fw-bold">Open Quests</div>
             <div class="fs-2 fw-bold fantasy-font" style="color: var(--blackberry-cream);">{{ stats.open_quests }}</div>
             <small>Awaiting Parties</small>
         </div>
@@ -83,7 +83,7 @@
                     {% endfor %}
                 </div>
             {% else %}
-                <p class="fst-italic my-3">No active rumours on the board yet. Post a quest to begin!</p>
+                <p class="fst-italic my-3">No active quests on the board yet. Create a quest to begin!</p>
             {% endif %}
         </div>
     </div>

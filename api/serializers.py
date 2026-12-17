@@ -33,6 +33,12 @@ class PlayerCharacterSerializer(serializers.ModelSerializer):
 class QuestSerializer(serializers.ModelSerializer):
     created_by_email = serializers.ReadOnlyField(source='created_by.email')
     status_display = serializers.ReadOnlyField(source='get_status_display')
+    involved_characters = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=PlayerCharacter.objects.filter(alive=True),
+        required=False,
+        style={'base_template': 'checkbox_multiple.html'},
+    )
     involved_character_name = serializers.SlugRelatedField(
         source='involved_character',
         many=True,

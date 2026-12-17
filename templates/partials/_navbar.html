@@ -1,19 +1,15 @@
 <nav class="navbar navbar-expand-lg navbar-guild mb-4">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center text-nowrap" href="{% url 'campaign_manager:home' %}">
-            <i class="bi bi-compass me-2"></i>The Guild Legder
+            <i class="bi bi-compass me-2"></i>The Guild Ledger
         </a>
         <button class="navbar-toggler border-dark" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                 aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
-                <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center px-2 small text-nowrap" href="{% url 'campaign_manager:home' %}">
-                        <i class="bi bi-house-door me-1"></i>The Guild Ledger
-                    </a>
-                </li>
+            <!-- Centered main navigation links -->
+            <ul class="navbar-nav mx-auto align-items-lg-center gap-lg-3 gap-1">
                 <li class="nav-item">
                     <a class="nav-link d-flex align-items-center px-2 small text-nowrap" href="{% url 'character:list' %}">
                         <i class="bi bi-shield-shaded me-1"></i>Adventurers
@@ -44,7 +40,7 @@
                        data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="bi bi-braces me-1"></i>API
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="apiDropdown"
+                    <ul class="dropdown-menu" aria-labelledby="apiDropdown"
                         style="background-color: var(--powder-blue); border: 2px solid var(--blackberry-cream);">
                         <li>
                             <a class="dropdown-item small" href="{% url 'api-character-list' %}">Characters API</a>
@@ -57,14 +53,17 @@
                         </li>
                     </ul>
                 </li>
+            </ul>
 
+            <!-- Right-aligned authentication controls -->
+            <ul class="navbar-nav align-items-lg-center gap-2 mt-2 mt-lg-0">
                 {% if user.is_authenticated %}
                     <li class="nav-item">
                         <a class="nav-link d-flex align-items-center px-2 small text-nowrap" href="{% url 'profile-detail' %}">
                             <i class="bi bi-person-badge me-1"></i>My Profile
                         </a>
                     </li>
-                    <li class="nav-item ms-lg-1">
+                    <li class="nav-item">
                         <form method="post" action="{% url 'logout' %}" class="d-flex align-items-center m-0">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-sm btn-blackberry text-nowrap">
@@ -73,12 +72,12 @@
                         </form>
                     </li>
                 {% else %}
-                    <li class="nav-item ms-lg-1">
+                    <li class="nav-item">
                         <a class="btn btn-sm btn-outline-coffee text-nowrap" href="{% url 'login' %}">
                             Log In
                         </a>
                     </li>
-                    <li class="nav-item ms-lg-1">
+                    <li class="nav-item">
                         <a class="btn btn-sm btn-indigo text-nowrap" href="{% url 'register' %}">
                             Register
                         </a>
